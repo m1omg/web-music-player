@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prehrávač hudby — EQ + Vizualizátor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>♫ Prehrávač hudby</h1>
+      <p class="subtitle">12-pásmový ekvalizér &amp; vizualizátor · beží celý v prehliadači</p>
+    </header>
+
+    <!-- Skrytý audio element, ovládame ho vlastným UI -->
+    <audio id="audio" crossorigin="anonymous"></audio>
+
+    <!-- Vizualizátor -->
+    <section class="viz-section panel">
+      <canvas id="viz"></canvas>
+      <div class="viz-modes" id="vizModes" role="tablist" aria-label="Režim vizualizátora">
+        <button class="viz-mode is-active" data-mode="bars">Stĺpce</button>
+        <button class="viz-mode" data-mode="scope">Oscilloskop</button>
+        <button class="viz-mode" data-mode="radial">Kruh</button>
+        <button class="viz-mode" data-mode="particles">Častice</button>
+      </div>
+    </section>
+
+    <!-- Panel prehrávača -->
+    <section class="player panel">
+      <div class="now-playing">
+        <span id="trackTitle" class="track-title">Žiadna skladba — pridaj súbory nižšie</span>
+      </div>
+
+      <div class="progress-row">
+        <span id="curTime" class="time">0:00</span>
+        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1"
+               aria-label="Pozícia v skladbe" />
+        <span id="durTime" class="time">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="shuffleBtn" class="ctrl toggle" title="Náhodné prehrávanie" aria-pressed="false">🔀</button>
+        <button id="prevBtn" class="ctrl" title="Predošlá skladba">⏮</button>
+        <button id="playBtn" class="ctrl play" title="Prehrať / Pauza">▶</button>
+        <button id="nextBtn" class="ctrl" title="Ďalšia skladba">⏭</button>
+        <button id="repeatBtn" class="ctrl toggle" title="Opakovanie" data-mode="off">🔁</button>
+
+        <div class="volume-wrap">
+          <span class="vol-icon" id="volIcon">🔊</span>
+          <input id="volume" class="volume" type="range" min="0" max="1" step="0.01" value="1"
+                 aria-label="Hlasitosť" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Ekvalizér -->
+    <section class="eq panel">
+      <div class="eq-head">
+        <h2>Ekvalizér</h2>
+        <div class="eq-actions">
+          <label for="presetSelect" class="sr-only">Preset</label>
+          <select id="presetSelect" class="preset-select" aria-label="EQ preset"></select>
+          <button id="eqReset" class="btn-small" title="Vynulovať EQ">Reset</button>
+        </div>
+      </div>
+      <div class="eq-bands" id="eqBands"><!-- generované v JS --></div>
+    </section>
+
+    <!-- Playlist -->
+    <section class="playlist-section panel">
+      <div class="playlist-head">
+        <h2>Playlist <span id="plCount" class="pl-count">(0)</span></h2>
+        <div class="playlist-actions">
+          <button id="addBtn" class="btn-small">+ Pridať súbory</button>
+          <button id="clearBtn" class="btn-small ghost">Vyčistiť</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <p>Pretiahni sem <strong>.mp3 · .m4a · .wav · .ogg</strong> súbory,<br />alebo klikni na „Pridať súbory“.</p>
+      </div>
+
+      <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden />
+
+      <ul id="playlist" class="playlist"></ul>
+    </section>
+
+    <p id="statusMsg" class="status-msg" role="status" aria-live="polite"></p>
+
+    <footer class="app-footer">
+      <small>Podpora formátov závisí od prehliadača (napr. Safari neprehrá <code>.ogg</code>). Nastavenia EQ sa ukladajú lokálne.</small>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
